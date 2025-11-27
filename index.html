@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Óptica Geométrica: Espelhos e Refração</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* == Cores Temáticas para Óptica == */
+            --reflexao-color: #3b82f6;     /* Azul para Reflexão/Espelhos */
+            --refracao-color: #8b5cf6;     /* Roxo para Refração/Lentes */
+            --aplicacao-color: #10b981;    /* Verde para Aplicações/Fibra Óptica */
+
+            /* Cores de Brilho/Destaque */
+            --reflexao-glow: rgba(59, 130, 246, 0.2);
+            --refracao-glow: rgba(139, 92, 246, 0.2);
+            --aplicacao-glow: rgba(16, 185, 129, 0.2);
+            
+            /* Cores de Borda */
+            --reflexao-border: rgba(59, 130, 246, 0.4);
+            --refracao-border: rgba(139, 92, 246, 0.4);
+            --aplicacao-border: rgba(16, 185, 129, 0.4);
+
+            /* Paleta Tema Claro */
+            --bg-main: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+        }
+
+        /* == Theme Overrides (Dark Mode) == */
+        html[data-theme="dark"] {
+            --bg-main: #0f172a; /* slate-900 */
+            --text-primary: #f1f5f9; /* slate-100 */
+            --text-secondary: #94a3b8; /* slate-400 */
+        }
+
+        html { scroll-behavior: smooth; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            color: var(--text-primary);
+            overflow-x: hidden;
+            background-color: var(--bg-main);
+            transition: background-color 0.5s ease-in-out; 
+        }
+        
+        body.correct-bg { background-color: #dcfce7; }
+        body.incorrect-bg { background-color: #fee2e2; }
+        html[data-theme="dark"] body.correct-bg { background-color: #064e3b; }
+        html[data-theme="dark"] body.incorrect-bg { background-color: #450a0a; }
+
+        /* Animated background shapes */
+        .background-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            z-index: -2;
+        }
+        .light-bubble {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.15; 
+            animation: moveBubble 35s infinite alternate;
+        }
+        .light-bubble.b1 { width: 45vw; height: 45vw; top: 5%; left: -10%; background: var(--reflexao-color); animation-duration: 40s; }
+        .light-bubble.b2 { width: 45vw; height: 45vw; top: 40%; left: 70%; background: var(--aplicacao-color); animation-duration: 35s; }
+        .light-bubble.b3 { width: 50vw; height: 50vw; top: 60%; left: 10%; background: var(--refracao-color); animation-duration: 45s; }
+
+        @keyframes moveBubble {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(15vw, -20vh) scale(1.2); }
+        }
+        
+        /* Dynamic background glows */
+        .dynamic-bg-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 150vmax;
+            height: 150vmax;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            z-index: -1;
+        }
+        #bg-reflexao { background-color: var(--reflexao-color); }
+        #bg-refracao { background-color: var(--refracao-color); }
+        #bg-aplicacoes { background-color: var(--aplicacao-color); }
+
+        .section-container {
+            width: 100%;
+            padding: 7rem 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+        
+        #hero { 
+            min-height: 90vh; 
+            padding-top: 2rem; 
+            padding-bottom: 2rem;
+        }
+        #hero h1 { 
+            font-size: clamp(2.8rem, 7vw, 5rem); 
+            font-weight: 800; 
+            letter-spacing: -0.05em; 
+            text-shadow: 0 0 20px rgba(0,0,0,0.05);
+            background: linear-gradient(135deg, var(--reflexao-color), var(--aplicacao-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        html[data-theme="dark"] #hero h1 {
+             text-shadow: 0 0 20px rgba(255,255,255,0.05);
+        }
+        #hero p { 
+            font-size: clamp(1.1rem, 2.5vw, 1.35rem); 
+            max-width: 650px; 
+            color: var(--text-secondary);
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .section-header-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.5s ease-out, transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        background 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+        }
+        .section-header-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .section-header-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+            z-index: 1;
+            transition: box-shadow 0.3s ease;
+        }
+        .section-header-card > * { position: relative; z-index: 2; }
+        .section-header-card .section-title { margin-bottom: 1rem; }
+        #hero .section-header-card { margin-bottom: 0; } 
+
+        .section-title { font-size: clamp(2.2rem, 5.5vw, 4rem); font-weight: 800; letter-spacing: -0.04em; color: var(--text-primary); position: relative; }
+        .section-subtitle { 
+            font-size: clamp(1rem, 2vw, 1.2rem); 
+            max-width: 700px; 
+            color: var(--text-secondary); 
+            margin-bottom: 0;
+            margin-left: auto; 
+            margin-right: auto; 
+        }
+
+        .topics-grid {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .topic-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.5rem;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        .topic-card.visible { opacity: 1; transform: translateY(0); }
+        .topic-card:nth-child(1) { transition-delay: 0.05s; }
+        .topic-card:nth-child(2) { transition-delay: 0.1s; }
+        .topic-card:nth-child(3) { transition-delay: 0.15s; }
+        .topic-card:nth-child(4) { transition-delay: 0.2s; }
+        .topic-card:nth-child(5) { transition-delay: 0.25s; }
+
+        .topic-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+            transition: box-shadow 0.4s ease;
+            z-index: 1;
+        }
+        .topic-card:hover::before { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8); }
+        .topic-card > div { position: relative; z-index: 2; }
+        .topic-card:hover { transform: translateY(-5px); border-color: rgba(255, 255, 255, 0.3); }
+        
+        .topic-card .summary { 
+            color: var(--text-primary);
+            font-size: 1.125rem; 
+            font-weight: 600; 
+            padding: 1.5rem; 
+            cursor: pointer; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .topic-card .summary::after { 
+            content: '+'; 
+            font-size: 1.5rem; 
+            font-weight: 400; 
+            color: var(--text-secondary);
+            transition: transform 0.3s ease-in-out; 
+        }
+        .topic-card.is-open > .summary::after { transform: rotate(45deg); }
+        .topic-card.is-open > .summary { border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+        
+        .topic-content-wrapper { max-height: 0; overflow: hidden; transition: max-height 0.5s ease-in-out; }
+        .topic-content { padding: 1.5rem; font-size: 0.95rem; color: var(--text-secondary); }
+
+        /* Dark Theme Cards */
+        html[data-theme="dark"] .section-header-card,
+        html[data-theme="dark"] .topic-card {
+            background: rgba(31, 41, 55, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+        html[data-theme="dark"] .section-header-card::before,
+        html[data-theme="dark"] .topic-card::before {
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.15);
+        }
+        html[data-theme="dark"] .topic-card:hover::before { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25); }
+        html[data-theme="dark"] .topic-card:hover { border-color: rgba(255, 255, 255, 0.15); }
+        html[data-theme="dark"] .topic-card .summary { color: var(--text-primary); }
+        html[data-theme="dark"] .topic-card.is-open > .summary { border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+
+        /* Image Bubble */
+        .image-bubble {
+            position: relative;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 1.25rem;
+            padding: 0.75rem;
+            margin-top: 1rem;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .image-bubble:hover { transform: scale(1.03); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+        .image-bubble svg { width: 100%; height: auto; border-radius: 0.75rem; display: block; }
+        html[data-theme="dark"] .image-bubble { background: rgba(255, 255, 255, 0.05); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        html[data-theme="dark"] .image-bubble:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+
+        /* Card Highlights - Updated Colors */
+        #reflexao .topic-card.is-open { box-shadow: 0 8px 25px rgba(0,0,0,0.08), inset 0 0 0 2px var(--reflexao-border); }
+        #refracao .topic-card.is-open { box-shadow: 0 8px 25px rgba(0,0,0,0.08), inset 0 0 0 2px var(--refracao-border); }
+        #aplicacoes .topic-card.is-open { box-shadow: 0 8px 25px rgba(0,0,0,0.08), inset 0 0 0 2px var(--aplicacao-border); }
+        
+        #reflexao .topic-card.is-open:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.1), inset 0 0 0 2px var(--reflexao-color); }
+        #refracao .topic-card.is-open:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.1), inset 0 0 0 2px var(--refracao-color); }
+        #aplicacoes .topic-card.is-open:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.1), inset 0 0 0 2px var(--aplicacao-color); }
+        
+        /* Terms */
+        .term { 
+            text-decoration: none; cursor: pointer; font-weight: 500;
+            padding: 4px 10px; border-radius: 0.6rem;
+            transition: all 0.2s ease-in-out;
+        }
+        #reflexao .term { background-color: var(--reflexao-glow); color: #1e3a8a; }
+        #refracao .term { background-color: var(--refracao-glow); color: #581c87; }
+        #aplicacoes .term { background-color: var(--aplicacao-glow); color: #064e3b; }
+        .term:hover { filter: brightness(1.15); }
+
+        html[data-theme="dark"] #reflexao .term { color: #93c5fd; }
+        html[data-theme="dark"] #refracao .term { color: #d8b4fe; }
+        html[data-theme="dark"] #aplicacoes .term { color: #6ee7b7; }
+        html[data-theme="dark"] .term:hover { filter: brightness(1.25); }
+
+        /* Modal */
+        #modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(248, 250, 252, 0.5);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; justify-content: center; align-items: center; padding: 1rem;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0s linear 0.4s, background-color 0.3s ease;
+            z-index: 1000;
+        }
+        #modal-overlay.visible { opacity: 1; visibility: visible; transition: opacity 0.4s ease; }
+        
+        #modal-content {
+            background: rgba(255, 255, 255, 0.55); 
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--text-primary);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+            border-radius: 2rem;
+            position: relative; width: 90%; max-width: 500px;
+            transform: scale(0.95);
+            transition: transform 0.4s ease, background 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden; 
+        }
+        #modal-content.image-modal { max-width: 650px; }
+        #modal-content::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: inherit; pointer-events: none;
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+            z-index: 1; transition: box-shadow 0.3s ease;
+        }
+        #modal-overlay.visible #modal-content { transform: scale(1); }
+        
+        #modal-content.theme-reflexao { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15), inset 0 0 0 2px var(--reflexao-border); }
+        #modal-content.theme-refracao { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15), inset 0 0 0 2px var(--refracao-border); }
+        #modal-content.theme-aplicacoes { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15), inset 0 0 0 2px var(--aplicacao-border); }
+        /* Theme for Duda Poem */
+        #modal-content.theme-love { box-shadow: 0 25px 50px -12px rgba(236, 72, 153, 0.25), inset 0 0 0 2px #f472b6; }
+        #modal-header.theme-love #modal-title { color: #db2777; }
+        
+        #modal-header, #modal-description { position: relative; z-index: 2; }
+        #modal-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            background: transparent; text-align: center; padding: 1.5rem 3.5rem;
+            transition: border-color 0.3s ease;
+        }
+        #modal-title { font-size: 1.75rem; font-weight: 700; }
+        #modal-header.theme-reflexao #modal-title { color: var(--reflexao-color); }
+        #modal-header.theme-refracao #modal-title { color: var(--refracao-color); }
+        #modal-header.theme-aplicacoes #modal-title { color: var(--aplicacao-color); }
+        
+        #modal-description { font-size: 1.05rem; color: var(--text-secondary); line-height: 1.7; padding: 1.5rem 2rem 2rem 2rem; }
+        #modal-image-container { padding: 1.5rem; display: flex; justify-content: center; }
+        #modal-image-container svg { width: 100%; max-width: 450px; height: auto; border-radius: 1rem; }
+
+        #modal-close-btn {
+            position: absolute; top: 1rem; right: 1rem;
+            background: rgba(0,0,0,0.05); border: none; border-radius: 50%;
+            width: 2.5rem; height: 2.5rem; cursor: pointer; 
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; color: var(--text-secondary); z-index: 3;
+        }
+        #modal-close-btn:hover { background: rgba(0,0,0,0.1); transform: scale(1.1); }
+        
+        html[data-theme="dark"] #modal-overlay { background-color: rgba(17, 24, 39, 0.5); }
+        html[data-theme="dark"] #modal-content {
+            background: rgba(31, 41, 55, 0.55); border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        html[data-theme="dark"] #modal-content::before { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2); }
+        html[data-theme="dark"] #modal-header { border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+        html[data-theme="dark"] #modal-header.theme-reflexao #modal-title { color: #93c5fd; }
+        html[data-theme="dark"] #modal-header.theme-refracao #modal-title { color: #d8b4fe; }
+        html[data-theme="dark"] #modal-header.theme-aplicacoes #modal-title { color: #6ee7b7; }
+        html[data-theme="dark"] #modal-close-btn { background: rgba(255,255,255,0.1); }
+        html[data-theme="dark"] #modal-close-btn:hover { background: rgba(255,255,255,0.2); }
+
+        .footer-signature { text-align: center; padding: 4rem 1rem; background-color: transparent; color: #94a3b8; }
+        html[data-theme="dark"] .footer-signature { color: #6b7280; }
+        ul { list-style-position: inside; padding-left: 0.5rem;}
+        li { margin-bottom: 0.5rem; }
+
+        /* Quiz Styles */
+        #quiz-section {
+             background: rgba(255, 255, 255, 0.2);
+             backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+             border-top: 1px solid rgba(255, 255, 255, 0.3);
+             padding-bottom: 4rem;
+             transition: background 0.3s ease, border-top 0.3s ease;
+        }
+        .quiz-container {
+            max-width: 800px; width: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 2rem; padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            position: relative;
+            transition: background 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+        }
+        #progress-bar-container {
+            width: 100%; max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 9999px; padding: 0.5rem; margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: background-color 0.3s ease, border 0.3s ease;
+        }
+        #progress-bar-fill {
+            height: 1.5rem;
+            background: linear-gradient(90deg, #4ade80, #3b82f6);
+            border-radius: 9999px; transition: width 0.5s ease-in-out;
+            text-align: center; color: white; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; font-size: 0.875rem;
+        }
+        #progress-label { text-align: center; margin-top: 0.75rem; margin-bottom: 2rem; font-weight: 500; color: var(--text-secondary); }
+        
+        #question-counter-display {
+            position: absolute; top: 2.5rem; right: 2.5rem;
+            width: 44px; height: 44px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; font-weight: 700; color: white;
+            transition: all 0.3s ease;
+        }
+        #question-counter-display.facil-bg { background-color: #22c55e; }
+        #question-counter-display.media-bg { background-color: #f59e0b; }
+        #question-counter-display.dificil-bg { background-color: #ef4444; }
+        
+        #help-btn {
+            position: absolute; top: 2.5rem; left: 2.5rem;
+            width: 44px; height: 44px; border-radius: 50%;
+            background-color: rgba(255,255,255,0.4);
+            border: 3px solid var(--text-secondary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; font-weight: 800; color: var(--text-primary);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        #help-btn:hover {
+            background-color: var(--text-primary);
+            color: var(--bg-main);
+            transform: scale(1.1);
+        }
+        html[data-theme="dark"] #help-btn { background-color: rgba(55, 65, 81, 0.4); border-color: var(--text-secondary); }
+        html[data-theme="dark"] #help-btn:hover { background-color: var(--text-primary); color: var(--bg-main); }
+        
+        #quiz-question { font-size: 1.5rem; font-weight: 600; color: var(--text-primary); margin-bottom: 2rem; padding: 0 96px; text-align: center; }
+        #quiz-options { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+        .quiz-option {
+            background-color: rgba(255,255,255,0.7);
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 1rem; padding: 1.25rem; font-size: 1.1rem;
+            cursor: pointer; transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, background-color 0.2s ease-out;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.07);
+        }
+        .quiz-option:hover { transform: translateY(-3px); background-color: white; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1); }
+        .quiz-option.disabled { cursor: not-allowed; opacity: 0.7; }
+        .quiz-option.correct-answer { border-color: #22c55e; background-color: #f0fdf4; color: #15803d; font-weight: 600; }
+        .quiz-option.incorrect-answer { border-color: #ef4444; background-color: #fef2f2; color: #b91c1c; font-weight: 600; }
+        
+        #quiz-start-btn, #restart-quiz-btn {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            font-weight: 700; padding: 1rem 2.5rem;
+            border-radius: 1rem; font-size: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            cursor: pointer; transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        #quiz-start-btn { color: var(--text-primary); }
+        #quiz-start-btn:disabled { cursor: not-allowed; background: rgba(226, 232, 240, 0.5); color: #94a3b8; }
+        #restart-quiz-btn { color: var(--reflexao-color); margin-top: 2rem; }
+        #reset-progress-btn {
+            color: #475569; background: none; font-size: 0.9rem; font-weight: 600;
+            padding: 0.75rem 1.5rem; border: none; cursor: pointer; transition: all 0.2s ease-in-out;
+        }
+        #quiz-start-btn:hover, #restart-quiz-btn:hover { transform: scale(1.05); background: rgba(255, 255, 255, 0.6); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); }
+        #reset-progress-btn:hover { color: var(--text-primary); text-decoration: underline; }
+        
+        #quiz-results { text-align: center; }
+        #quiz-results h3 { font-size: 2rem; font-weight: 700; margin-bottom: 1.5rem; }
+        #quiz-percentage {
+            font-size: 3.5rem; font-weight: 800; color: var(--text-primary);
+            margin-bottom: 2rem; width: 150px; height: 150px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            margin-left: auto; margin-right: auto;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+        
+        .results-stats { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 2.5rem; font-size: 1.1rem; }
+        .stat-correct, .stat-incorrect { font-weight: 600; color: var(--text-primary); padding: 0.5rem 1.25rem; border-radius: 9999px; transition: all 0.2s ease-in-out; }
+        .stat-correct { background-color: rgba(34, 197, 94, 0.25); }
+        .stat-incorrect { background-color: rgba(239, 68, 68, 0.25); }
+        
+        #missed-topics-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; list-style: none; padding: 0; margin-top: 1rem; }
+        .missed-topic-bubble {
+            background-color: #f1f5f9; color: var(--text-secondary);
+            padding: 0.5rem 1rem; border-radius: 9999px;
+            font-size: 0.9rem; font-weight: 500;
+            transition: all 0.2s ease-in-out; cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .missed-topic-bubble:hover { background-color: #e2e8f0; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .missed-topic-bubble.visited-topic { border-color: #22c55e; background-color: #f0fdf4; color: #166534; }
+
+        /* Quiz Dark Theme - Adapted from musculo.html */
+        html[data-theme="dark"] #quiz-section { background: rgba(0, 0, 0, 0.2); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        html[data-theme="dark"] .quiz-container { background: rgba(31, 41, 55, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        html[data-theme="dark"] #progress-bar-container { background-color: rgba(55, 65, 81, 0.4); border: 1px solid rgba(255, 255, 255, 0.1); }
+        html[data-theme="dark"] #help-btn { background-color: rgba(55, 65, 81, 0.4); border-color: var(--text-secondary); }
+        html[data-theme="dark"] .quiz-option { 
+            background-color: rgba(55, 65, 81, 0.6); 
+            border: 1px solid rgba(255,255,255,0.1); 
+            color: var(--text-primary);
+        }
+        html[data-theme="dark"] .quiz-option:hover { background-color: rgba(75, 85, 99, 0.8); }
+        html[data-theme="dark"] .quiz-option.correct-answer { border-color: #22c55e; background-color: #064e3b; color: #d1fae5; }
+        html[data-theme="dark"] .quiz-option.incorrect-answer { border-color: #ef4444; background-color: #7f1d1d; color: #fee2e2; }
+        html[data-theme="dark"] #quiz-start-btn, html[data-theme="dark"] #restart-quiz-btn { background: rgba(55, 65, 81, 0.4); border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); }
+        html[data-theme="dark"] #quiz-start-btn:hover, html[data-theme="dark"] #restart-quiz-btn:hover { background: rgba(55, 65, 81, 0.6); }
+        html[data-theme="dark"] #quiz-start-btn:disabled { background: rgba(55, 65, 81, 0.2); color: #6b7280; }
+        html[data-theme="dark"] #reset-progress-btn { color: var(--text-secondary); }
+        html[data-theme="dark"] #reset-progress-btn:hover { color: var(--text-primary); }
+        html[data-theme="dark"] #quiz-percentage { background: rgba(55, 65, 81, 0.4); border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); }
+        html[data-theme="dark"] .missed-topic-bubble { background-color: #374151; }
+        html[data-theme="dark"] .missed-topic-bubble:hover { background-color: #4b5563; }
+        html[data-theme="dark"] .missed-topic-bubble.visited-topic { border-color: #22c55e; background-color: #064e3b; color: #a7f3d0; }
+        html[data-theme="dark"] #quiz-results h4 { color: var(--text-primary); }
+
+        /* Theme Toggle Button */
+        #theme-toggle-btn {
+            background-color: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            color: #475569; 
+        }
+        #theme-toggle-btn:hover { background-color: rgba(255, 255, 255, 0.5); transform: scale(1.1); }
+        html[data-theme="dark"] #theme-toggle-btn { background-color: rgba(31, 41, 55, 0.35); border: 1px solid rgba(255, 255, 255, 0.1); color: #9ca3af; }
+        html[data-theme="dark"] #theme-toggle-btn:hover { background-color: rgba(31, 41, 55, 0.6); }
+
+        /* Calculator Styles */
+        #calc-toggle-btn {
+            position: fixed; top: 1rem; right: 4.5rem; z-index: 50;
+            padding: 0.5rem; border-radius: 9999px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            color: #475569; transition: all 0.3s ease;
+        }
+        #calc-toggle-btn:hover { background-color: rgba(255, 255, 255, 0.5); transform: scale(1.1); }
+        html[data-theme="dark"] #calc-toggle-btn { background-color: rgba(31, 41, 55, 0.35); border: 1px solid rgba(255, 255, 255, 0.1); color: #9ca3af; }
+        html[data-theme="dark"] #calc-toggle-btn:hover { background-color: rgba(31, 41, 55, 0.6); }
+
+        #calculator-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.3s ease; z-index: 1100;
+        }
+        #calculator-overlay.visible { opacity: 1; visibility: visible; pointer-events: auto; }
+
+        #calculator-content {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 1.5rem; padding: 1.5rem;
+            width: 320px; box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #calculator-overlay.visible #calculator-content { transform: scale(1); }
+        html[data-theme="dark"] #calculator-content { background: rgba(31, 41, 55, 0.65); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+
+        #calc-display {
+            width: 100%; height: 60px; margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 0.75rem; border: none;
+            font-size: 1.5rem; text-align: right; padding: 0.5rem 1rem;
+            color: var(--text-primary); font-family: 'Inter', sans-serif;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        html[data-theme="dark"] #calc-display { background: rgba(0, 0, 0, 0.2); }
+
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+        .calc-btn {
+            padding: 0.75rem 0; border-radius: 0.75rem; border: none;
+            font-size: 1.1rem; font-weight: 600; cursor: pointer;
+            background: rgba(255, 255, 255, 0.4);
+            color: var(--text-primary); transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        html[data-theme="dark"] .calc-btn { background: rgba(255, 255, 255, 0.05); }
+        .calc-btn:hover { background: rgba(255, 255, 255, 0.8); transform: translateY(-2px); }
+        html[data-theme="dark"] .calc-btn:hover { background: rgba(255, 255, 255, 0.15); }
+        .calc-btn.op { color: var(--reflexao-color); background: rgba(59, 130, 246, 0.1); }
+        .calc-btn.eq { background: var(--reflexao-color); color: white; grid-column: span 2; }
+        .calc-btn.trig { font-size: 0.9rem; color: var(--refracao-color); background: rgba(139, 92, 246, 0.1); }
+        .calc-btn.clear { color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+
+    </style>
+</head>
+<body>
+    <button id="theme-toggle-btn" class="fixed top-4 right-4 z-50 p-2 rounded-full transition-all duration-300" title="Alternar tema">
+        <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 hidden">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+    </button>
+
+    <button id="calc-toggle-btn" class="fixed top-4 right-20 z-50 p-2 rounded-full transition-all duration-300" title="Calculadora">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="16" y1="14" x2="16" y2="14"></line>
+            <line x1="16" y1="10" x2="16" y2="10"></line>
+            <line x1="8" y1="10" x2="8" y2="10"></line>
+            <line x1="8" y1="14" x2="8" y2="14"></line>
+            <line x1="12" y1="14" x2="12" y2="14"></line>
+            <line x1="12" y1="10" x2="12" y2="10"></line>
+            <line x1="8" y1="18" x2="16" y2="18"></line>
+        </svg>
+    </button>
+
+    <div class="background-container">
+        <div class="light-bubble b1"></div>
+        <div class="light-bubble b2"></div>
+        <div class="light-bubble b3"></div>
+        <div class="dynamic-bg-glow" id="bg-reflexao"></div>
+        <div class="dynamic-bg-glow" id="bg-refracao"></div>
+        <div class="dynamic-bg-glow" id="bg-aplicacoes"></div>
+    </div>
+
+    <section id="hero" class="section-container">
+        <div class="section-header-card">
+            <h1>Óptica Geométrica</h1>
+            <p class="mt-4">Uma jornada interativa pelos princípios da luz: Reflexão, Refração, Espelhos e suas aplicações tecnológicas como a Fibra Óptica.</p>
+        </div>
+    </section>
+    
+    <section id="reflexao" class="section-container">
+        <div class="section-header-card">
+            <h2 class="section-title">Reflexão e Espelhos</h2>
+            <p class="section-subtitle">O fenômeno onde a luz retorna ao meio original ao atingir uma superfície. Fundamento para espelhos planos e esféricos (Côncavos e Convexos).</p>
+        </div>
+        <div class="topics-grid">
+            <div class="topic-card" id="topic-leis-reflexao">
+                <div class="summary">Leis da Reflexão</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>O <span class="term" data-description="A luz que chega à superfície e atinge o ponto de incidência.">raio incidente</span>, a <span class="term" data-description="Linha imaginária perpendicular à superfície no ponto onde a luz incide.">reta normal</span> e o <span class="term" data-description="A luz que 'bate e volta' da superfície, retornando ao meio original.">raio refletido</span> são <span class="term" data-description="Significa que estão contidos no mesmo plano geométrico.">coplanares</span>.</li>
+                            <li>O <span class="term" data-description="O ângulo formado entre o raio que chega à superfície e a linha imaginária perpendicular (Normal) à superfície no ponto de contato.">ângulo de incidência (i)</span> é sempre igual ao <span class="term" data-description="O ângulo formado entre o raio que sai da superfície e a reta Normal.">ângulo de reflexão (r)</span>.</li>
+                            <li>A reflexão pode ser <span class="term" data-description="Ocorre em superfícies lisas e polidas, gerando imagens nítidas (ex: espelhos).">Especular</span> ou <span class="term" data-description="Ocorre em superfícies rugosas, espalhando a luz em várias direções (ex: parede, papel).">Difusa</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-espelho-plano">
+                <div class="summary">Espelhos Planos</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Formam imagens <span class="term" data-description="Imagem formada pelo prolongamento dos raios refletidos, 'atrás' do espelho. Não pode ser projetada em uma tela.">Virtuais</span>.</li>
+                            <li>A imagem é <span class="term" data-description="A imagem tem a mesma orientação vertical que o objeto (cabeça para cima).">Direita</span> e do <span class="term" data-description="A altura da imagem é igual à altura do objeto (aumento linear = 1).">Mesmo tamanho</span> do objeto.</li>
+                            <li>A imagem é <span class="term" data-description="A esquerda e direita são invertidas (ex: levantar a mão direita parece levantar a esquerda no espelho).">Enantiomorfa</span> (revertida lateralmente).</li>
+                            <li>A distância do objeto ao espelho é igual à distância da imagem ao espelho.</li>
+                            <li>Formada pelo <span class="term" data-description="Extensão imaginária (linhas pontilhadas) dos raios de luz para trás do espelho, onde a imagem virtual parece estar.">prolongamento</span> dos raios.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-espelho-esferico">
+                <div class="summary">Espelhos Esféricos</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li><span class="term" data-description="A superfície refletora é interna. Capaz de convergir a luz para um foco real. Usado em telescópios, maquiagem (ampliação) e faróis.">Côncavo</span>: Converge os raios. Pode formar imagens reais ou virtuais, dependendo da posição do objeto.</li>
+                            <li><span class="term" data-description="A superfície refletora é externa. Diverge os raios de luz. Usado em retrovisores e segurança de lojas para ampliar o campo de visão.">Convexo</span>: Diverge os raios. Forma SEMPRE imagens virtuais, direitas e menores.</li>
+                            <li>Aumenta o <span class="term" data-description="A região do espaço que pode ser vista através do espelho. Espelhos convexos têm maior campo de visão.">campo de visão</span>.</li>
+                            <li>Raios Notáveis: Raio paralelo ao <span class="term" data-description="Linha reta que passa pelo centro de curvatura (C), pelo foco (F) e pelo vértice (V).">eixo principal</span> reflete pelo foco; Raio pelo foco reflete paralelo; Raio pelo <span class="term" data-description="Centro da esfera da qual a calota do espelho faz parte.">Centro</span> reflete sobre si mesmo.</li>
+                            <li>Foco Real: <span class="term" data-description="Ponto onde os raios de luz refletidos realmente se cruzam (no espelho côncavo). Pode projetar imagem.">Foco Real</span>.</li>
+                        </ul>
+                        <div class="image-bubble" id="svg-espelho-concavo" data-img-svg="true" data-img-alt="Formação de Imagem Espelho Côncavo" data-img-description="Diagrama de raios para um espelho côncavo. Objeto (seta azul) além do centro de curvatura (C). 1. Raio paralelo reflete pelo foco (F). 2. Raio pelo foco reflete paralelo. O encontro forma uma imagem Real, Invertida e Menor.">
+                            <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg" class="text-sm font-sans">
+                                <defs>
+                                    <marker id="arrow-red-sm" markerWidth="6" markerHeight="6" refX="5" refY="2.5" orient="auto">
+                                      <path d="M0,0 L0,5 L5,2.5 z" fill="#ef4444" />
+                                    </marker>
+                                    <marker id="arrow-green-sm" markerWidth="6" markerHeight="6" refX="5" refY="2.5" orient="auto">
+                                      <path d="M0,0 L0,5 L5,2.5 z" fill="#10b981" />
+                                    </marker>
+                                </defs>
+                                <rect width="400" height="220" fill="#eff6ff" rx="10"/>
+                                
+                                <!-- Mirror Hatching (Riscos atrás do espelho) -->
+                                <g stroke="#94a3b8" stroke-width="1">
+                                    <line x1="350" y1="20" x2="360" y2="15" />
+                                    <line x1="348" y1="40" x2="358" y2="35" />
+                                    <line x1="346" y1="60" x2="356" y2="55" />
+                                    <line x1="344" y1="80" x2="354" y2="75" />
+                                    <line x1="343" y1="100" x2="353" y2="95" />
+                                    <line x1="344" y1="120" x2="354" y2="115" />
+                                    <line x1="346" y1="140" x2="356" y2="135" />
+                                    <line x1="348" y1="160" x2="358" y2="155" />
+                                    <line x1="350" y1="180" x2="360" y2="175" />
+                                </g>
+
+                                <!-- Mirror Axis -->
+                                <line x1="20" y1="100" x2="380" y2="100" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4"/>
+                                
+                                <!-- Concave Mirror Curve -->
+                                <path d="M 350 20 Q 330 100 350 180" stroke="#3b82f6" stroke-width="3" fill="none"/>
+                                
+                                <!-- Points -->
+                                <circle cx="150" cy="100" r="3" fill="#1e40af"/>
+                                <text x="150" y="120" text-anchor="middle" font-weight="bold" fill="#1e40af">C</text>
+                                
+                                <circle cx="250" cy="100" r="3" fill="#1e40af"/>
+                                <text x="250" y="120" text-anchor="middle" font-weight="bold" fill="#1e40af">F</text>
+                                
+                                <text x="345" y="120" text-anchor="middle" font-weight="bold" fill="#1e40af">V</text>
+
+                                <!-- Object (Beyond C) -->
+                                <line x1="100" y1="100" x2="100" y2="50" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow-red-sm)"/>
+                                <text x="100" y="40" text-anchor="middle" font-weight="bold" fill="#ef4444">Objeto</text>
+
+                                <!-- Rays -->
+                                <!-- 1. Parallel -> Focus -->
+                                <path d="M 100 50 L 342 50 L 195 138" stroke="#3b82f6" stroke-width="1.5" fill="none"/>
+                                <!-- 2. Focus -> Parallel -->
+                                <path d="M 100 50 L 342 165 L 180 165" stroke="#3b82f6" stroke-width="1.5" fill="none"/>
+
+                                <!-- Image (Between C and F, Inverted) -->
+                                <!-- Intersection point approx at x=200, y=135 based on rays -->
+                                <line x1="210" y1="100" x2="210" y2="128" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green-sm)"/>
+                                <text x="210" y="145" text-anchor="middle" font-weight="bold" fill="#10b981" font-size="11">Imagem</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-equacao-gauss">
+                <div class="summary">Equação de Gauss</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Relaciona a <span class="term" data-description="Distância entre o foco (F) e o vértice (V) do espelho.">distância focal (f)</span>, a distância do objeto (p) e a distância da imagem (p').</li>
+                            <li><span class="term" data-description="1/f = 1/p + 1/p'. Permite calcular onde a imagem será formada.">Fórmula: 1/f = 1/p + 1/p'</span>.</li>
+                            <li>Convenção de Sinais:
+                                <br>- Foco (f): Positivo para côncavo, Negativo para convexo.
+                                <br>- Imagem (p'): Positivo se real, Negativo se virtual.
+                                <br>- Objeto (p): Sempre positivo (objetos reais).</li>
+                            <li><span class="term" data-description="Relação entre o tamanho da imagem e o tamanho do objeto. Se A > 1, imagem ampliada. Se A < 1, reduzida. Se A é negativo, invertida.">Aumento Linear (A)</span>: A = -p'/p = i/o. Se A > 0 (imagem direita), se A < 0 (imagem invertida).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="refracao" class="section-container">
+         <div class="section-header-card">
+            <h2 class="section-title">Refração da Luz</h2>
+            <p class="section-subtitle">A mudança de velocidade e direção da luz ao passar de um meio material para outro com densidade óptica diferente.</p>
+        </div>
+        <div class="topics-grid">
+            <div class="topic-card" id="topic-indice-refracao">
+                <div class="summary">Índice de Refração (n)</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Mede o quanto a luz diminui de velocidade no <span class="term" data-description="Qualquer substância transparente onde a luz pode se propagar (ex: vidro, água, acrílico).">meio material</span>.</li>
+                            <li><span class="term" data-description="n = c/v. Onde 'c' é a velocidade da luz no vácuo (300.000 km/s) e 'v' é a velocidade no meio.">Fórmula: n = c / v</span>.</li>
+                            <li>Quanto maior o índice 'n', menor a velocidade da luz naquele meio (meio mais refringente).</li>
+                            <li>n do <span class="term" data-description="Espaço vazio, desprovido de matéria. Onde a luz atinge sua velocidade máxima (c).">vácuo</span> = 1. n do ar ≈ 1. Água ≈ 1,33. Vidro ≈ 1,5.</li>
+                            <li>A <span class="term" data-description="Número de oscilações da onda por segundo. Define a cor da luz e sua energia. NÃO muda na refração.">frequência</span> da onda nunca muda na refração, apenas a velocidade e o <span class="term" data-description="Distância entre dois picos consecutivos da onda. Se a velocidade cai, o comprimento de onda também cai.">comprimento de onda</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-lei-snell">
+                <div class="summary">Lei de Snell-Descartes</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Relaciona os índices de refração com os ângulos de incidência e refração.</li>
+                            <li><span class="term" data-description="n1 * sen(i) = n2 * sen(r). Permite calcular o desvio da luz.">Fórmula: n₁·sen(θ₁) = n₂·sen(θ₂)</span>.</li>
+                            <li>Do <span class="term" data-description="Meio com menor índice de refração (n), onde a luz viaja mais rápido.">menos refringente</span> para o <span class="term" data-description="Meio com maior índice de refração (n), onde a luz viaja mais devagar.">mais refringente</span> (ex: Ar -> Água): O raio se <strong>aproxima</strong> da normal. Velocidade diminui.</li>
+                            <li>Do mais refringente para o menos refringente (ex: Água -> Ar): O raio se <strong>afasta</strong> da normal. Velocidade aumenta.</li>
+                            <li><span class="term" data-description="Ângulo entre o raio que chega e a reta Normal.">Ângulo de incidência</span> vs <span class="term" data-description="Ângulo entre o raio refratado (que entrou no meio) e a reta Normal.">Ângulo de refração</span>.</li>
+                        </ul>
+                         <div class="image-bubble" id="svg-snell" data-img-svg="true" data-img-alt="Diagrama Lei de Snell" data-img-description="Luz passando do Meio 1 (Ar, n=1) para o Meio 2 (Água, n=1.33). O raio incidente forma ângulo θ1. Ao entrar na água, a luz perde velocidade e se aproxima da normal, formando um ângulo θ2 menor.">
+                            <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" class="text-sm font-sans">
+                                <defs>
+                                    <marker id="arrow-ray-sm" markerWidth="6" markerHeight="6" refX="5" refY="2.5" orient="auto">
+                                      <path d="M0,0 L0,5 L5,2.5 z" fill="#ef4444" />
+                                    </marker>
+                                </defs>
+                                <rect width="400" height="200" fill="#faf5ff" rx="10"/>
+                                
+                                <!-- Water/Glass Block -->
+                                <rect x="0" y="100" width="400" height="100" fill="#d8b4fe" fill-opacity="0.3"/>
+                                <line x1="0" y1="100" x2="400" y2="100" stroke="#7e22ce" stroke-width="2"/>
+                                <text x="20" y="90" font-weight="bold" fill="#7e22ce">Meio 1 (n1)</text>
+                                <text x="20" y="130" font-weight="bold" fill="#7e22ce">Meio 2 (n2 > n1)</text>
+
+                                <!-- Normal Line -->
+                                <line x1="200" y1="10" x2="200" y2="190" stroke="#6b7280" stroke-width="1" stroke-dasharray="4"/>
+                                <text x="205" y="20" font-size="10" fill="#6b7280">Normal</text>
+
+                                <!-- Incident Ray -->
+                                <line x1="100" y1="20" x2="200" y2="100" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow-ray-sm)"/>
+                                <text x="140" y="50" fill="#ef4444" font-weight="bold">Raio Incidente</text>
+                                <!-- Angle 1 -->
+                                <path d="M 190 92 Q 195 85 200 85" stroke="#ef4444" fill="none"/>
+                                <text x="180" y="80" font-size="12" fill="#ef4444">θ1</text>
+
+                                <!-- Refracted Ray (bending towards normal) -->
+                                <line x1="200" y1="100" x2="260" y2="180" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow-ray-sm)"/>
+                                <text x="240" y="150" fill="#ef4444" font-weight="bold">Raio Refratado</text>
+                                <!-- Angle 2 -->
+                                <path d="M 200 115 Q 205 115 208 110" stroke="#ef4444" fill="none"/>
+                                <text x="215" y="125" font-size="12" fill="#ef4444">θ2</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-dispersao">
+                <div class="summary">Dispersão da Luz</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>A luz branca é composta por várias cores (<span class="term" data-description="Cada cor do espectro visível corresponde a uma frequência específica de onda eletromagnética. O vermelho tem a menor, o violeta a maior.">frequências</span>).</li>
+                            <li>Cada cor tem um índice de refração ligeiramente diferente no mesmo material.</li>
+                            <li>A luz violeta desvia mais (maior n) e a vermelha desvia menos (menor n).</li>
+                            <li>Exemplos: Arco-íris (gotas de água agem como prismas), <span class="term" data-description="Bloco transparente, geralmente triangular, usado para refratar e dispersar a luz em suas cores componentes.">Prisma de Newton</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-posicao-aparente">
+                <div class="summary">Posição Aparente</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Devido à refração, vemos objetos <span class="term" data-description="Que estão debaixo d'água. A luz que sai deles sofre refração ao passar para o ar.">submersos</span> em uma posição diferente da real.</li>
+                            <li>Observador no ar olhando para peixe na água: O peixe parece estar mais <span class="term" data-description="A imagem virtual é formada acima da posição real.">raso</span> (próximo à superfície) do que realmente está.</li>
+                            <li>Isso ocorre porque o cérebro prolonga os raios refratados em linha reta.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="aplicacoes" class="section-container">
+        <div class="section-header-card">
+            <h2 class="section-title">Fibras Ópticas e Aplicações</h2>
+            <p class="section-subtitle">Como os princípios de refração e reflexão total permitem a tecnologia moderna de internet e medicina.</p>
+        </div>
+        <div class="topics-grid">
+            <div class="topic-card" id="topic-reflexao-total">
+                <div class="summary">Reflexão Interna Total</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Ocorre quando a luz tenta passar de um <span class="term" data-description="Meio onde a luz é mais lenta (maior n). Ex: Água em relação ao ar.">meio mais refringente</span> para um <span class="term" data-description="Meio onde a luz é mais rápida (menor n). Ex: Ar em relação à água.">meio menos refringente</span> (ex: Água -> Ar, ou Núcleo da Fibra -> Casca).</li>
+                            <li>Se o ângulo de incidência for maior que o <span class="term" data-description="O ângulo máximo de incidência para o qual ainda ocorre refração (rasante, 90 graus). Acima dele, a luz reflete totalmente. sen(L) = n_menor / n_maior.">Ângulo Limite (L)</span>, a luz não sai, ela reflete totalmente de volta para dentro.</li>
+                            <li>Condição 1: n₁ > n₂.</li>
+                            <li>Condição 2: Ângulo incidência > Ângulo Limite.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-fibra-optica">
+                <div class="summary">Fibra Óptica</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Filamento flexível de vidro ou plástico usado para transmitir dados na velocidade da luz.</li>
+                            <li>Estrutura: <span class="term" data-description="A parte central onde a luz viaja. Deve ter o MAIOR índice de refração.">Núcleo</span> e <span class="term" data-description="Camada externa que envolve o núcleo. Deve ter o MENOR índice de refração para garantir a reflexão total.">Casca (Cladding)</span>.</li>
+                            <li>Princípio: Reflexão Interna Total. A luz entra e bate nas paredes internas com ângulo maior que o limite, ricocheteando até o final sem perdas significativas.</li>
+                            <li>Vantagens: Alta velocidade, imune a <span class="term" data-description="Perturbação causada por campos elétricos ou magnéticos externos (como fios de alta tensão) que pode degradar sinais em cabos de cobre, mas não afeta a luz.">interferência eletromagnética</span>, leve.</li>
+                        </ul>
+                         <div class="image-bubble" id="svg-fibra" data-img-svg="true" data-img-alt="Funcionamento da Fibra Óptica" data-img-description="Corte transversal de uma fibra óptica. O núcleo (azul escuro, n1) é envolto pela casca (azul claro, n2). Como n1 > n2, o raio de luz (vermelho) sofre reflexões internas totais sucessivas e não escapa para fora.">
+                            <svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" class="font-sans">
+                                <rect width="400" height="150" fill="#ecfdf5" rx="10"/>
+                                
+                                <!-- Cladding Top -->
+                                <rect x="20" y="30" width="360" height="20" fill="#a7f3d0" stroke="#059669"/>
+                                <text x="320" y="45" font-size="10" fill="#065f46">Casca (n2 menor)</text>
+                                
+                                <!-- Core -->
+                                <rect x="20" y="50" width="360" height="50" fill="#d1fae5" stroke="#059669"/>
+                                <text x="200" y="80" text-anchor="middle" font-weight="bold" fill="#065f46" opacity="0.3">NÚCLEO (n1 maior)</text>
+
+                                <!-- Cladding Bottom -->
+                                <rect x="20" y="100" width="360" height="20" fill="#a7f3d0" stroke="#059669"/>
+
+                                <!-- Light Ray -->
+                                <path d="M 0 75 L 60 50 L 140 100 L 220 50 L 300 100 L 380 50 L 400 60" stroke="#ef4444" stroke-width="2" fill="none"/>
+                                <circle cx="60" cy="50" r="2" fill="#ef4444"/>
+                                <circle cx="140" cy="100" r="2" fill="#ef4444"/>
+                                <circle cx="220" cy="50" r="2" fill="#ef4444"/>
+                                
+                                <text x="60" y="25" font-size="10" fill="#ef4444" font-weight="bold">Reflexão Total</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+             <div class="topic-card" id="topic-miragem">
+                <div class="summary">Miragens</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Fenômeno óptico causado pela refração da luz em camadas de ar com temperaturas diferentes.</li>
+                            <li>O ar quente perto do asfalto é <span class="term" data-description="O ar quente é menos denso e tem menor índice de refração (a luz viaja mais rápido nele) que o ar frio.">menos denso</span> (menor índice de refração) que o ar frio acima.</li>
+                            <li>A luz do céu curva-se gradualmente até sofrer reflexão total, fazendo o observador ver o céu no chão (parece água).</li>
+                            <li>Depende da variação de <span class="term" data-description="Medida de quanto o meio atrasa a luz. Relacionada diretamente ao índice de refração. Ar frio tem maior densidade óptica que ar quente.">densidade óptica</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="quiz-section" class="section-container">
+        <div class="section-header-card">
+            <h2 class="section-title">Teste seu Conhecimento</h2>
+            <p class="section-subtitle">Vamos ver o que você aprendeu sobre Óptica, Espelhos e Refração!</p>
+        </div>
+
+        <div id="quiz-area" class="w-full max-w-3xl flex flex-col items-center">
+            
+            <div id="progress-bar-container">
+                <div id="progress-bar-fill" style="width: 0%;">0%</div>
+            </div>
+            <div id="progress-label">Progresso: 0 de 60 questões dominadas</div>
+
+            <div id="quiz-container" class="quiz-container hidden">
+                <button id="help-btn" title="Ver Resolução">?</button>
+                <div id="question-counter-display"></div>
+                <h3 id="quiz-question"></h3>
+                <ul id="quiz-options"></ul>
+            </div>
+
+            <div id="quiz-results" class="quiz-container hidden">
+                <h3>Quiz Finalizado!</h3>
+                <div id="quiz-percentage">100%</div>
+                <div class="results-stats">
+                    <span id="stat-correct-count" class="stat-correct"></span>
+                    <span id="stat-incorrect-count" class="stat-incorrect"></span>
+                </div>
+                <h4 class="text-lg font-semibold mt-6 mb-2 text-slate-700">Tópicos para revisar:</h4>
+                <ul id="missed-topics-list"></ul>
+                 <button id="restart-quiz-btn">Novo Quiz</button>
+            </div>
+
+            <div id="start-area" class="flex flex-col items-center">
+                 <button id="quiz-start-btn">Começar Quiz</button>
+                 <button id="reset-progress-btn">Zerar Progresso</button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- NEW SURPRISE BUTTON SECTION -->
+    <div class="flex justify-center w-full pb-8 relative z-10">
+        <button id="surprise-btn" class="px-6 py-3 rounded-full bg-pink-100 text-pink-600 font-semibold shadow-sm hover:bg-pink-200 hover:shadow-md transition-all duration-300 flex items-center gap-2 text-sm border border-pink-200">
+            <span>💌</span> Para Duda Fófano
+        </button>
+    </div>
+
+    <footer class="footer-signature">
+        <p>Atualizado com base nas aulas de Óptica Geométrica e Física Moderna.</p>
+    </footer>
+
+    <div id="modal-overlay" class="fixed inset-0">
+        <div id="modal-content" class="relative">
+             <button id="modal-close-btn" class="absolute top-4 right-4 z-20">&times;</button>
+            <div id="modal-header" class="relative hidden">
+                <h3 id="modal-title"></h3>
+            </div>
+            <div id="modal-image-container" class="hidden">
+                </div>
+            <p id="modal-description"></p>
+        </div>
+    </div>
+
+    <!-- CALCULATOR POPUP -->
+    <div id="calculator-overlay">
+        <div id="calculator-content">
+            <button id="close-calc-btn" class="absolute top-2 right-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <input type="text" id="calc-display" readonly value="">
+            <div class="calc-grid">
+                <button class="calc-btn trig" onclick="calcAppend('sin(')">sin</button>
+                <button class="calc-btn trig" onclick="calcAppend('cos(')">cos</button>
+                <button class="calc-btn trig" onclick="calcAppend('tan(')">tan</button>
+                <button class="calc-btn clear" onclick="calcClear()">C</button>
+                
+                <button class="calc-btn" onclick="calcAppend('7')">7</button>
+                <button class="calc-btn" onclick="calcAppend('8')">8</button>
+                <button class="calc-btn" onclick="calcAppend('9')">9</button>
+                <button class="calc-btn op" onclick="calcAppend('/')">/</button>
+                
+                <button class="calc-btn" onclick="calcAppend('4')">4</button>
+                <button class="calc-btn" onclick="calcAppend('5')">5</button>
+                <button class="calc-btn" onclick="calcAppend('6')">6</button>
+                <button class="calc-btn op" onclick="calcAppend('*')">*</button>
+                
+                <button class="calc-btn" onclick="calcAppend('1')">1</button>
+                <button class="calc-btn" onclick="calcAppend('2')">2</button>
+                <button class="calc-btn" onclick="calcAppend('3')">3</button>
+                <button class="calc-btn op" onclick="calcAppend('-')">-</button>
+                
+                <button class="calc-btn" onclick="calcAppend('0')">0</button>
+                <button class="calc-btn" onclick="calcAppend('.')">.</button>
+                <button class="calc-btn op" onclick="calcBackspace()">⌫</button>
+                <button class="calc-btn op" onclick="calcAppend('+')">+</button>
+                
+                <button class="calc-btn" onclick="calcAppend('(')">(</button>
+                <button class="calc-btn" onclick="calcAppend(')')">)</button>
+                <button class="calc-btn eq" onclick="calcCalculate()">=</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // == LOGICA DO TEMA ==
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const sunIcon = document.getElementById('theme-icon-sun');
+            const moonIcon = document.getElementById('theme-icon-moon');
+            const savedTheme = localStorage.getItem('optics-theme'); 
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    moonIcon.classList.remove('hidden');
+                    sunIcon.classList.add('hidden');
+                    localStorage.setItem('optics-theme', 'dark');
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    moonIcon.classList.add('hidden');
+                    sunIcon.classList.remove('hidden');
+                    localStorage.setItem('optics-theme', 'light');
+                }
+            }
+
+            if (savedTheme) { applyTheme(savedTheme); } else { applyTheme('light'); }
+
+            themeToggleBtn.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                if (currentTheme === 'dark') { applyTheme('light'); } else { applyTheme('dark'); }
+            });
+
+            // Observer for background
+            const bgObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const glowId = `bg-${entry.target.id}`;
+                    const glowEl = document.getElementById(glowId);
+                    if (glowEl) {
+                        if (entry.isIntersecting) { glowEl.style.opacity = '0.25'; } 
+                        else { glowEl.style.opacity = '0'; }
+                    }
+                });
+            }, { threshold: 0.4 }); 
+
+            document.querySelectorAll('#reflexao, #refracao, #aplicacoes').forEach(section => {
+                bgObserver.observe(section);
+            });
+
+            // Observer for cards
+            const cardObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) { entry.target.classList.add('visible'); }
+                    else if (entry.boundingClientRect.top > 0) { entry.target.classList.remove('visible'); }
+                });
+            }, { threshold: 0.01 });
+            document.querySelectorAll('.topic-card, .section-header-card').forEach(card => {
+                cardObserver.observe(card);
+            });
+
+            // Modal logic
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalContent = document.getElementById('modal-content');
+            const modalHeader = document.getElementById('modal-header');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDescription = document.getElementById('modal-description');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const modalImageContainer = document.getElementById('modal-image-container');
+
+            function openModal() {
+                modalOverlay.classList.add('visible');
+                document.body.style.overflow = 'hidden';
+            }
+
+            const closeModal = () => {
+                modalOverlay.classList.remove('visible');
+                setTimeout(() => {
+                    if (!modalOverlay.classList.contains('visible')) {
+                         document.body.style.overflow = '';
+                         modalImageContainer.innerHTML = '';
+                         // Reset manual styles for special modals
+                         modalContent.style.boxShadow = '';
+                         modalTitle.style.color = '';
+                         modalContent.classList.remove('theme-love');
+                    }
+                }, 400); 
+            };
+
+            // Terms click
+            document.querySelectorAll('.term').forEach(term => {
+                term.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    const title = term.textContent;
+                    const description = term.getAttribute('data-description');
+                    const parentSection = term.closest('section');
+                    let theme = 'reflexao'; 
+                    if (parentSection && parentSection.id) {
+                       theme = parentSection.id;
+                    }
+                    
+                    modalContent.classList.remove('image-modal');
+                    modalHeader.classList.remove('hidden');
+                    modalImageContainer.classList.add('hidden');
+                    
+                    modalTitle.textContent = title;
+                    modalDescription.textContent = description;
+                    
+                    modalContent.className = 'relative'; 
+                    modalHeader.className = '';
+                    modalContent.classList.add(`theme-${theme}`);
+                    modalHeader.classList.add(`theme-${theme}`);
+                    
+                    openModal();
+                });
+            });
+
+             // Images click
+            document.querySelectorAll('.image-bubble').forEach(bubble => {
+                bubble.addEventListener('click', () => {
+                    const isSvg = bubble.dataset.imgSvg === 'true';
+                    const description = bubble.dataset.imgDescription;
+                    const parentSection = bubble.closest('section');
+                     let theme = 'reflexao'; 
+                    if (parentSection && parentSection.id) {
+                       theme = parentSection.id;
+                    }
+
+                    modalContent.classList.add('image-modal');
+                    modalHeader.classList.add('hidden');
+                    modalImageContainer.classList.remove('hidden');
+                    
+                    if (isSvg) {
+                       const svgElement = bubble.querySelector('svg');
+                       modalImageContainer.innerHTML = svgElement.outerHTML;
+                    } 
+                    
+                    modalDescription.textContent = description;
+                    modalContent.className = 'relative image-modal'; 
+                    modalContent.classList.add(`theme-${theme}`);
+                    openModal();
+                });
+            });
+
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (event) => {
+                if (event.target === modalOverlay) closeModal();
+            });
+            
+            // Accordion
+            document.querySelectorAll('.topic-card .summary').forEach(summary => {
+                summary.addEventListener('click', (e) => {
+                    const card = e.currentTarget.parentElement;
+                    const contentWrapper = card.querySelector('.topic-content-wrapper');
+                    const isOpen = card.classList.contains('is-open');
+                    const parentGrid = card.closest('.topics-grid');
+                    
+                    parentGrid.querySelectorAll('.topic-card.is-open').forEach(openCard => {
+                        if (openCard !== card) {
+                            openCard.querySelector('.topic-content-wrapper').style.maxHeight = '0px';
+                            openCard.classList.remove('is-open');
+                        }
+                    });
+
+                    if (isOpen) {
+                        contentWrapper.style.maxHeight = '0px';
+                        card.classList.remove('is-open');
+                    } else {
+                        contentWrapper.style.maxHeight = card.querySelector('.topic-content').scrollHeight + 'px';
+                        card.classList.add('is-open');
+                    }
+                });
+            });
+            
+            // ===================================
+            // == QUIZ LOGIC V6 (60 PHYSICS QUESTIONS + RESOLUTIONS)
+            // ===================================
+
+            const questionBank = [
+                // === GRÁFICAS FÁCEIS (Reflexão/Espelhos) ===
+                { id: 1, difficulty: 'Fácil', isGraphic: true, question: "No diagrama do Espelho Côncavo, onde se formaria a imagem se o objeto estivesse EXATAMENTE sobre o centro C?", topic: "Espelho Esférico", options: ["No infinito", "Sobre o Foco", "Sobre o Centro (Invertida e mesmo tamanho)", "Atrás do espelho"], correctAnswer: 2, svgId: "svg-espelho-concavo", resolution: "No espelho côncavo, um objeto colocado sobre o centro de curvatura (C) forma uma imagem real, invertida e do mesmo tamanho, localizada exatamente sob o centro de curvatura." },
+                { id: 2, difficulty: 'Fácil', isGraphic: true, question: "Observando o diagrama da Lei de Snell, qual meio possui maior densidade óptica?", topic: "Lei de Snell", options: ["Meio 1 (Ar)", "Meio 2 (Água/Vidro)", "Ambos são iguais", "Não dá para saber"], correctAnswer: 1, svgId: "svg-snell", resolution: "Pela Lei de Snell, quando a luz passa de um meio menos refringente para um mais refringente (maior densidade óptica), o raio se aproxima da normal. No diagrama, o raio refratado tem ângulo menor (está mais perto da normal), indicando que o Meio 2 é mais denso." },
+                { id: 3, difficulty: 'Fácil', isGraphic: true, question: "Na Fibra Óptica, qual a função da 'Casca' (Cladding)?", topic: "Fibra Óptica", options: ["Conduzir a luz", "Absorver a luz", "Refletir a luz de volta ao núcleo por ter índice de refração menor", "Aquecer o núcleo"], correctAnswer: 2, svgId: "svg-fibra", resolution: "A casca (cladding) deve ter um índice de refração menor que o do núcleo. Isso é fundamental para que ocorra a Reflexão Interna Total, mantendo a luz presa dentro do núcleo." },
+                { id: 4, difficulty: 'Fácil', isGraphic: true, question: "No espelho côncavo, um raio que chega paralelo ao eixo principal sai passando por onde?", topic: "Espelho Esférico", options: ["Pelo Centro (C)", "Pelo Vértice (V)", "Pelo Foco (F)", "Volta paralelo"], correctAnswer: 2, svgId: "svg-espelho-concavo", resolution: "Esta é uma propriedade fundamental dos espelhos côncavos (e lentes convergentes): todo raio incidente paralelo ao eixo principal é refletido passando pelo foco principal (F)." },
+                
+                // === TEÓRICAS FÁCEIS (Reflexão) ===
+                { id: 5, difficulty: 'Fácil', question: "Qual é a principal característica da imagem formada por um espelho plano?", topic: "Espelho Plano", options: ["Real e invertida", "Virtual, direita e mesmo tamanho", "Virtual e maior", "Real e menor"], correctAnswer: 1, resolution: "Espelhos planos sempre formam imagens virtuais (atrás do espelho), direitas (não invertidas de cabeça para baixo) e do mesmo tamanho que o objeto." },
+                { id: 6, difficulty: 'Fácil', question: "Se você se aproxima 1m de um espelho plano, quanto sua imagem se aproxima de você?", topic: "Espelho Plano", options: ["1m", "2m", "0,5m", "Nada"], correctAnswer: 1, resolution: "Se você anda 1m em direção ao espelho, sua imagem também 'anda' 1m em direção ao espelho. Assim, a distância total entre você e sua imagem diminui em 1m + 1m = 2m." },
+                { id: 7, difficulty: 'Fácil', question: "Um espelho convexo é muito usado em retrovisores porque:", topic: "Espelho Esférico", options: ["Aumenta a imagem", "Inverte a imagem", "Aumenta o campo de visão", "Foca a luz em um ponto"], correctAnswer: 2, resolution: "Espelhos convexos formam imagens menores, o que permite 'caber' mais cenário dentro da área do espelho, ou seja, aumentam significativamente o campo de visão." },
+                { id: 8, difficulty: 'Fácil', question: "A palavra 'AMBULÂNCIA' é escrita ao contrário na frente do veículo para ser lida corretamente no retrovisor. Isso se deve à:", topic: "Espelho Plano", options: ["Refração", "Dispersão", "Enantiomorfismo (Reversão lateral)", "Difração"], correctAnswer: 2, resolution: "Espelhos planos causam reversão lateral (esquerda vira direita). Escrever ao contrário anula esse efeito quando visto pelo espelho, tornando a leitura correta." },
+                
+                // === TEÓRICAS FÁCEIS (Refração) ===
+                { id: 9, difficulty: 'Fácil', question: "Qual o valor da velocidade da luz no vácuo (c)?", topic: "Índice de Refração", options: ["300.000 km/s", "340 m/s", "100 km/h", "9,8 m/s²"], correctAnswer: 0, resolution: "A velocidade da luz no vácuo é uma constante física fundamental, aproximadamente 300.000 km/s (ou 3x10^8 m/s)." },
+                { id: 10, difficulty: 'Fácil', question: "O que acontece com a frequência da luz ao mudar de meio (ex: ar para água)?", topic: "Refração", options: ["Aumenta", "Diminui", "Permanece constante", "Zera"], correctAnswer: 2, resolution: "A frequência depende apenas da fonte emissora e não muda durante a refração. Apenas a velocidade e o comprimento de onda se alteram." },
+                { id: 11, difficulty: 'Fácil', question: "Qual a fórmula do índice de refração absoluto?", topic: "Índice de Refração", options: ["n = c/v", "n = v/c", "n = sen i / sen r", "n = v * c"], correctAnswer: 0, resolution: "O índice de refração absoluto (n) é a razão entre a velocidade da luz no vácuo (c) e a velocidade da luz no meio (v). Como c > v, n é sempre maior ou igual a 1." },
+                { id: 12, difficulty: 'Fácil', question: "Um meio com índice de refração alto é considerado:", topic: "Índice de Refração", options: ["Mais refringente (luz mais lenta)", "Menos refringente (luz mais rápida)", "Opaco", "Transparente perfeito"], correctAnswer: 0, resolution: "Alto índice de refração (n) significa que o meio 'freia' mais a luz. Portanto, é mais refringente e a luz viaja mais devagar nele." },
+                
+                // === TEÓRICAS MÉDIAS (Reflexão/Espelhos) ===
+                { id: 13, difficulty: 'Média', question: "Um objeto colocado entre o Foco e o Vértice de um espelho côncavo forma uma imagem:", topic: "Espelho Esférico", options: ["Real e invertida", "Virtual, direita e maior", "Virtual, direita e menor", "Não forma imagem"], correctAnswer: 1, resolution: "Este é o caso usado em espelhos de maquiagem/dentista. Quando o objeto está muito perto (entre F e V), a imagem torna-se virtual (atrás do espelho), direita e ampliada." },
+                { id: 14, difficulty: 'Média', question: "Qual espelho deve ser usado por um dentista para ver dentes ampliados?", topic: "Espelho Esférico", options: ["Plano", "Convexo", "Côncavo", "Lente divergente"], correctAnswer: 2, resolution: "O espelho côncavo é o único capaz de formar imagens ampliadas (quando o objeto está próximo, entre o foco e o vértice)." },
+                { id: 15, difficulty: 'Média', question: "Para ocorrer a formação de imagem nítida em espelhos, a reflexão deve ser:", topic: "Leis da Reflexão", options: ["Difusa", "Especular (Regular)", "Total", "Refratada"], correctAnswer: 1, resolution: "A reflexão especular (regular) mantém a organização dos raios de luz, permitindo a formação de imagens. A reflexão difusa espalha a luz e não forma imagens nítidas." },
+                { id: 16, difficulty: 'Média', question: "Se o raio de curvatura de um espelho é 40cm, qual sua distância focal?", topic: "Equação de Gauss", options: ["40cm", "80cm", "20cm", "10cm"], correctAnswer: 2, resolution: "A distância focal (f) é sempre a metade do raio de curvatura (R). f = R/2 = 40/2 = 20cm." },
+                { id: 17, difficulty: 'Média', question: "Uma imagem projetada em uma tela (cinema) é necessariamente:", topic: "Espelho Esférico", options: ["Virtual", "Real", "Direita", "Convexa"], correctAnswer: 1, resolution: "Apenas imagens REAIS podem ser projetadas em anteparos (telas, paredes). Imagens virtuais só podem ser vistas olhando através do sistema óptico." },
+                
+                // === TEÓRICAS MÉDIAS (Refração) ===
+                { id: 18, difficulty: 'Média', question: "Quando a luz passa do ar (n=1) para a água (n=1,33), o raio de luz:", topic: "Lei de Snell", options: ["Se afasta da normal", "Se aproxima da normal", "Não sofre desvio", "Sofre reflexão total"], correctAnswer: 1, resolution: "Entrando em um meio mais denso/refringente (água), a luz freia e, por consequência, sua trajetória se curva aproximando-se da reta normal." },
+                { id: 19, difficulty: 'Média', question: "A formação do arco-íris se deve principalmente à:", topic: "Dispersão", options: ["Difração nas nuvens", "Reflexão no chão", "Refração e dispersão nas gotas de chuva", "Interferência da luz"], correctAnswer: 2, resolution: "A luz solar entra nas gotas de chuva, sofre refração (separando as cores devido a índices diferentes para cada cor), reflete no fundo da gota e refrata novamente ao sair." },
+                { id: 20, difficulty: 'Média', question: "Um peixe dentro d'água parece estar mais raso do que realmente está. Isso é efeito da:", topic: "Posição Aparente", options: ["Reflexão total", "Difração", "Dioptro plano (refração)", "Espelho d'água"], correctAnswer: 2, resolution: "A luz vinda do peixe sofre refração ao sair da água para o ar, afastando-se da normal. O observador vê o prolongamento desse raio, criando uma imagem virtual mais acima (mais rasa)." },
+                { id: 21, difficulty: 'Média', question: "O índice de refração do vidro é 1,5. Qual a velocidade da luz no vidro? (Dado c=3x10^8 m/s)", topic: "Índice de Refração", options: ["2x10^8 m/s", "4,5x10^8 m/s", "1,5x10^8 m/s", "3x10^8 m/s"], correctAnswer: 0, resolution: "Usando n = c/v -> v = c/n. v = 3/1,5 = 2. Portanto, 2x10^8 m/s." },
+                { id: 22, difficulty: 'Média', question: "A cor que sofre maior desvio (refração) ao passar por um prisma é:", topic: "Dispersão", options: ["Vermelho", "Verde", "Violeta", "Amarelo"], correctAnswer: 2, resolution: "A luz violeta tem a maior frequência do espectro visível e, para a maioria dos materiais transparentes, sofre o maior índice de refração, desviando mais que o vermelho." },
+
+                // === TEÓRICAS MÉDIAS (Fibras/Aplicações) ===
+                { id: 23, difficulty: 'Média', question: "Para que ocorra Reflexão Interna Total, a luz deve ir:", topic: "Reflexão Total", options: ["Do meio menos para o mais refringente", "Do meio mais para o menos refringente", "Entre meios iguais", "Do vácuo para o ar"], correctAnswer: 1, resolution: "A reflexão total só é possível quando a luz tenta sair de um meio 'mais difícil' (maior n) para um 'mais fácil' (menor n), como da água para o ar ou do núcleo para a casca." },
+                { id: 24, difficulty: 'Média', question: "Qual a condição para o ângulo de incidência na Reflexão Total?", topic: "Reflexão Total", options: ["Menor que o ângulo limite", "Igual a 90 graus", "Maior que o ângulo limite", "Igual a zero"], correctAnswer: 2, resolution: "Se o ângulo de incidência for maior que o ângulo limite calculado para aquele par de meios, a refração deixa de ocorrer e toda a luz é refletida." },
+                { id: 25, difficulty: 'Média', question: "Nas fibras ópticas, a relação entre os índices do núcleo (n1) e da casca (n2) deve ser:", topic: "Fibra Óptica", options: ["n1 < n2", "n1 = n2", "n1 > n2", "n1 = 0"], correctAnswer: 2, resolution: "Para garantir reflexão total interna (que mantém a luz dentro da fibra), o núcleo onde a luz viaja deve ser mais refringente (maior n) que a casca externa." },
+                { id: 26, difficulty: 'Média', question: "A miragem no asfalto quente ocorre porque:", topic: "Miragem", options: ["O asfalto reflete como um espelho", "O ar quente perto do chão tem menor índice de refração, curvando a luz", "O asfalto está molhado", "É uma alucinação"], correctAnswer: 1, resolution: "O ar quente é menos denso (menor n). A luz vinda do céu curva-se gradualmente ao passar pelas camadas de ar quente até sofrer reflexão total, parecendo vir do chão." },
+
+                // === DIFICEIS (Cálculos e Conceitos) ===
+                { id: 27, difficulty: 'Difícil', question: "Um objeto está a 30cm de um espelho côncavo de foco 10cm. Onde está a imagem?", topic: "Equação de Gauss", options: ["15cm", "20cm", "60cm", "-15cm"], correctAnswer: 0, resolution: "Equação de Gauss: 1/f = 1/p + 1/p'. Substituindo: 1/10 = 1/30 + 1/p'. 1/p' = 1/10 - 1/30 = 3/30 - 1/30 = 2/30. Invertendo: p' = 30/2 = 15cm." },
+                { id: 28, difficulty: 'Difícil', question: "Se o ângulo limite entre água e ar é 48°, o que acontece com um raio incidindo a 60° (da água para o ar)?", topic: "Reflexão Total", options: ["Refrata normalmente", "Sai rasante", "Sofre reflexão interna total", "É absorvido"], correctAnswer: 2, resolution: "Como o ângulo de incidência (60°) é MAIOR que o ângulo limite (48°), ocorre a Reflexão Interna Total. Nenhuma luz sai para o ar." },
+                { id: 29, difficulty: 'Difícil', question: "Uma imagem virtual formada por espelho esférico tem aumento A = +3. O espelho é:", topic: "Equação de Gauss", options: ["Convexo", "Plano", "Côncavo", "Lente"], correctAnswer: 2, resolution: "Se A > 1, a imagem é maior. Espelhos planos fazem imagens iguais (A=1). Convexos fazem menores (A<1). Apenas o côncavo faz imagem virtual e MAIOR." }, 
+                { id: 30, difficulty: 'Difícil', question: "Qual a relação correta da Lei de Snell se n1 > n2?", topic: "Lei de Snell", options: ["sen(i) > sen(r)", "i > r", "i < r", "n1 = sen(r)"], correctAnswer: 2, resolution: "Lei de Snell: n1.sen(i) = n2.sen(r). Se n1 > n2, para manter a igualdade, sen(i) deve ser menor que sen(r). Logo, o ângulo de incidência i é menor que o de refração r (o raio se afasta da normal)." },
+                { id: 31, difficulty: 'Difícil', isGraphic: true, question: "No diagrama da Fibra, se o núcleo e a casca tivessem o mesmo índice de refração, o que ocorreria?", topic: "Fibra Óptica", options: ["A luz ficaria presa no núcleo", "A luz escaparia (refrataria) para a casca e se perderia", "A velocidade aumentaria", "Reflexão total perfeita"], correctAnswer: 1, svgId: "svg-fibra", resolution: "Sem diferença de índice de refração, não há desvio nem reflexão na interface. A luz viajaria em linha reta, passaria para a casca e seria absorvida ou perdida no revestimento externo." },
+                { id: 32, difficulty: 'Difícil', question: "A fórmula do Ângulo Limite (L) é:", topic: "Reflexão Total", options: ["sen(L) = n_maior / n_menor", "sen(L) = n_menor / n_maior", "sen(L) = n1 * n2", "tg(L) = n1/n2"], correctAnswer: 1, resolution: "O seno de um ângulo nunca pode ser maior que 1. Portanto, a fórmula correta deve dividir o índice MENOR pelo MAIOR: sen(L) = n_menor / n_maior." },
+                
+                // === REFORÇO DE CONCEITOS ===
+                { id: 33, difficulty: 'Fácil', question: "A luz é uma onda:", topic: "Óptica", options: ["Mecânica e transversal", "Eletromagnética e transversal", "Mecânica e longitudinal", "Eletromagnética e longitudinal"], correctAnswer: 1, resolution: "A luz é uma onda eletromagnética (não precisa de meio material) e transversal (os campos oscilam perpendicularmente à direção de propagação)." },
+                { id: 34, difficulty: 'Fácil', question: "Qual fenômeno explica vermos a Lua?", topic: "Óptica", options: ["A Lua tem luz própria", "Reflexão da luz solar na Lua", "Refração da atmosfera", "Difração"], correctAnswer: 1, resolution: "A Lua não tem luz própria. Ela é um corpo iluminado que reflete a luz do Sol em direção à Terra." },
+                { id: 35, difficulty: 'Média', question: "O que é um ano-luz?", topic: "Óptica", options: ["Medida de tempo", "Medida de velocidade", "Medida de distância", "Medida de luminosidade"], correctAnswer: 2, resolution: "Ano-luz é a DISTÂNCIA que a luz percorre no vácuo durante um ano terrestre. Vale aproximadamente 9,5 trilhões de km." },
+                { id: 36, difficulty: 'Média', question: "Um espelho convexo tem foco f = -20cm. Se o objeto está a 20cm (p=20), onde está a imagem?", topic: "Equação de Gauss", options: ["No infinito", "Em -10cm (atrás do espelho)", "Em +10cm", "Em -40cm"], correctAnswer: 1, resolution: "1/f = 1/p + 1/p' -> 1/-20 = 1/20 + 1/p' -> -1/20 - 1/20 = 1/p' -> -2/20 = 1/p' -> p' = -10cm. O sinal negativo confirma imagem virtual." }, 
+                { id: 37, difficulty: 'Difícil', question: "Sobre a dispersão num prisma: Qual cor tem menor velocidade dentro do vidro?", topic: "Dispersão", options: ["Vermelho", "Verde", "Violeta", "Todas têm a mesma"], correctAnswer: 2, resolution: "A cor Violeta sofre o maior desvio, o que significa que ela 'sente' um índice de refração maior. Como n = c/v, maior n significa menor velocidade." }, 
+                { id: 38, difficulty: 'Média', question: "Associação de espelhos planos em 90 graus gera quantas imagens?", topic: "Espelho Plano", options: ["2", "3", "4", "Infinitas"], correctAnswer: 1, resolution: "Fórmula: N = (360/ângulo) - 1. Para 90 graus: (360/90) - 1 = 4 - 1 = 3 imagens." },
+                { id: 39, difficulty: 'Difícil', question: "Se um raio de luz incide perpendicularmente (90° com a superfície) na água:", topic: "Refração", options: ["Sofre desvio máximo", "Não sofre desvio", "Sofre reflexão total", "Para de se mover"], correctAnswer: 1, resolution: "Incidência normal (perpendicular) significa ângulo de incidência = 0°. Pela lei de Snell, o ângulo de refração também será 0°. A luz muda de velocidade, mas não muda de direção." },
+                { id: 40, difficulty: 'Média', question: "Qual destes NÃO é um princípio da óptica geométrica?", topic: "Óptica", options: ["Propagação retilínea", "Independência dos raios", "Reversibilidade", "Difração e Interferência"], correctAnswer: 3, resolution: "Difração e Interferência são fenômenos da Óptica ONDULATÓRIA (Física), que trata a luz como onda, não como raios retos." },
+                
+                // === QUESTÕES EXTRAS PARA FECHAR 60 ===
+                { id: 41, difficulty: 'Fácil', question: "Nos faróis de carro, a lâmpada fica no foco de um espelho:", topic: "Espelho Esférico", options: ["Plano", "Convexo", "Côncavo", "Transparente"], correctAnswer: 2, resolution: "Um espelho côncavo com a lâmpada no foco reflete os raios paralelamente, criando um feixe de luz direcional e potente." },
+                { id: 42, difficulty: 'Fácil', question: "O meio mais refringente é aquele que:", topic: "Índice de Refração", options: ["Dificulta mais a passagem da luz", "Facilita a passagem", "Não deixa passar nada", "Reflete tudo"], correctAnswer: 0, resolution: "Refringência é a medida da dificuldade imposta pelo meio à propagação da luz. Maior refringência = menor velocidade." },
+                { id: 43, difficulty: 'Média', question: "Ao olhar para uma piscina limpa, o fundo parece se mover se você:", topic: "Posição Aparente", options: ["Pular nela", "Mudar o ângulo de visão", "Fechar os olhos", "Usar óculos escuros"], correctAnswer: 1, resolution: "A posição aparente depende do ângulo de observação. Se você olha mais de lado, a refração é mais acentuada e o fundo parece subir mais." },
+                { id: 44, difficulty: 'Difícil', question: "Cálculo: n1=1, sen(30°)=0,5. n2=?, sen(r)=0,25. Qual é n2?", topic: "Lei de Snell", options: ["1,5", "2,0", "0,5", "1,0"], correctAnswer: 1, resolution: "Snell: 1 * 0,5 = n2 * 0,25 -> 0,5 = 0,25 * n2 -> n2 = 0,5 / 0,25 = 2." },
+                { id: 45, difficulty: 'Fácil', question: "Imagem projetada na retina do olho humano é:", topic: "Óptica da Visão", options: ["Real e invertida", "Virtual e direita", "Real e direita", "Virtual e invertida"], correctAnswer: 0, resolution: "O olho funciona como uma câmera escura/lente convergente. A imagem formada na retina é Real, Menor e Invertida. O cérebro corrige a orientação." },
+                { id: 46, difficulty: 'Média', question: "Endoscopia utiliza qual tecnologia?", topic: "Aplicações", options: ["Espelhos planos", "Lentes divergentes", "Fibra óptica", "Prismas"], correctAnswer: 2, resolution: "Endoscópios usam feixes de fibras ópticas para levar luz para dentro do corpo e trazer a imagem de volta para o médico." },
+                { id: 47, difficulty: 'Difícil', question: "Qual a altura mínima de um espelho plano vertical para uma pessoa ver seu corpo inteiro?", topic: "Espelho Plano", options: ["A mesma altura da pessoa", "Metade da altura da pessoa", "Um terço da altura", "Dobro da altura"], correctAnswer: 1, resolution: "Por semelhança de triângulos no diagrama de raios, demonstra-se que um espelho precisa ter apenas metade da altura da pessoa para refletir o corpo todo, independente da distância." },
+                { id: 48, difficulty: 'Média', question: "O índice de refração do ar é aproximadamente:", topic: "Índice de Refração", options: ["0", "1", "1,33", "2,4"], correctAnswer: 1, resolution: "O ar é muito pouco denso opticamente, quase como o vácuo. Seu índice é aprox 1,0003, arredondado para 1 em exercícios." },
+                { id: 49, difficulty: 'Difícil', question: "Se n2 < n1, o raio refratado:", topic: "Lei de Snell", options: ["Aproxima-se da normal", "Afasta-se da normal", "Segue reto", "Volta"], correctAnswer: 1, resolution: "Entrando num meio 'mais rápido' (menor n), a luz ganha velocidade e a frente de onda gira afastando-se da normal." },
+                { id: 50, difficulty: 'Fácil', question: "Eclipse solar prova qual princípio?", topic: "Óptica", options: ["Reversibilidade", "Propagação retilínea", "Refração", "Dispersão"], correctAnswer: 1, resolution: "As sombras (umbra e penumbra) formadas durante um eclipse só existem porque a luz viaja em linha reta e não contorna obstáculos grandes." },
+                { id: 51, difficulty: 'Média', question: "Câmara escura de orifício forma imagem:", topic: "Óptica", options: ["Invertida", "Direita", "Virtual", "Sem foco"], correctAnswer: 0, resolution: "Devido ao cruzamento dos raios no orifício (propagação retilínea), a parte de cima do objeto projeta-se embaixo na tela, invertendo a imagem." },
+                { id: 52, difficulty: 'Fácil', question: "Luz monocromática tem:", topic: "Dispersão", options: ["Várias cores", "Uma única frequência/cor", "Luz branca", "Nenhuma cor"], correctAnswer: 1, resolution: "Mono = uma, Cromos = cor. É uma luz de frequência única (como um laser verde), que não se dispersa em arco-íris no prisma." },
+                { id: 53, difficulty: 'Média', question: "A velocidade da luz na água é ___ que no vácuo.", topic: "Índice de Refração", options: ["Maior", "Menor", "Igual", "Depende da pressão"], correctAnswer: 1, resolution: "A velocidade da luz é máxima no vácuo. Em qualquer meio material (como a água), a interação com os átomos atrasa a propagação, tornando-a menor." },
+                { id: 54, difficulty: 'Difícil', question: "Um raio incide a 0 graus na normal. Qual o ângulo de reflexão?", topic: "Leis da Reflexão", options: ["90 graus", "45 graus", "0 graus", "180 graus"], correctAnswer: 2, resolution: "2ª Lei da Reflexão: ângulo de incidência = ângulo de reflexão. Se i=0, r=0. O raio volta sobre si mesmo." },
+                { id: 55, difficulty: 'Fácil', question: "Espelhos de segurança em lojas são:", topic: "Espelho Esférico", options: ["Côncavos", "Convexos", "Planos", "Cilíndricos"], correctAnswer: 1, resolution: "Espelhos convexos diminuem o tamanho das imagens para ampliar o campo visual, permitindo ver uma área grande da loja em um espelho pequeno." },
+                { id: 56, difficulty: 'Média', question: "A imagem no espelho convexo é sempre:", topic: "Espelho Esférico", options: ["Virtual, direita, menor", "Real, invertida, menor", "Virtual, invertida, maior", "Real, direita, maior"], correctAnswer: 0, resolution: "Regra fixa para convexos (e lentes divergentes): Sempre formam apenas um tipo de imagem: Virtual, Direita e Menor que o objeto." },
+                { id: 57, difficulty: 'Difícil', question: "Se o ângulo entre dois espelhos planos diminui, o número de imagens:", topic: "Espelho Plano", options: ["Diminui", "Aumenta", "Fica igual", "Desaparece"], correctAnswer: 1, resolution: "A fórmula N = (360/a) - 1 mostra que o número de imagens (N) é inversamente proporcional ao ângulo (a). Se o ângulo diminui, N aumenta." },
+                { id: 58, difficulty: 'Média', question: "O diamante brilha muito por causa de seu:", topic: "Reflexão Total", options: ["Baixo índice de refração", "Alto índice de refração e reflexão total interna (lapidação)", "Transparência ruim", "Cor"], correctAnswer: 1, resolution: "O diamante tem n muito alto (~2,4). Isso resulta em um ângulo limite muito pequeno. A luz entra e fica 'presa' sofrendo várias reflexões internas antes de sair, causando o brilho." },
+                { id: 59, difficulty: 'Difícil', isGraphic: true, question: "No diagrama de Snell, se θ1 aumentar muito, o que pode acontecer?", topic: "Reflexão Total", options: ["O raio refratado some (reflexão total)", "O raio fica perpendicular", "Nada", "O vidro quebra"], correctAnswer: 0, svgId: "svg-snell", resolution: "Note que θ2 > θ1 (raio afastou). Se aumentarmos θ1, θ2 chegará a 90 graus. Se aumentarmos mais, a refração deixa de acontecer e ocorre Reflexão Total. (Assumindo luz indo do mais para menos refringente no exemplo genérico)." },
+                { id: 60, difficulty: 'Fácil', question: "A parte da física que estuda a luz é:", topic: "Geral", options: ["Mecânica", "Termologia", "Óptica", "Ondulatória"], correctAnswer: 2, resolution: "Óptica é o ramo da física que estuda os fenômenos relacionados à luz." },
+            ];
+
+            const startBtn = document.getElementById('quiz-start-btn');
+            const restartBtn = document.getElementById('restart-quiz-btn');
+            const resetBtn = document.getElementById('reset-progress-btn'); 
+            const startArea = document.getElementById('start-area'); 
+            const quizContainer = document.getElementById('quiz-container');
+            const resultsContainer = document.getElementById('quiz-results');
+            const questionEl = document.getElementById('quiz-question');
+            const optionsEl = document.getElementById('quiz-options');
+            const questionCounterDisplay = document.getElementById('question-counter-display');
+            const progressBarFill = document.getElementById('progress-bar-fill');
+            const progressLabel = document.getElementById('progress-label');
+            const helpBtn = document.getElementById('help-btn');
+            const surpriseBtn = document.getElementById('surprise-btn'); // New Ref
+
+            // === CALCULATOR LOGIC ===
+            const calcOverlay = document.getElementById('calculator-overlay');
+            const calcDisplay = document.getElementById('calc-display');
+            const calcToggleBtn = document.getElementById('calc-toggle-btn');
+            const closeCalcBtn = document.getElementById('close-calc-btn');
+
+            calcToggleBtn.addEventListener('click', () => {
+                calcOverlay.classList.add('visible');
+            });
+
+            closeCalcBtn.addEventListener('click', () => {
+                calcOverlay.classList.remove('visible');
+            });
+
+            calcOverlay.addEventListener('click', (e) => {
+                if(e.target === calcOverlay) {
+                    calcOverlay.classList.remove('visible');
+                }
+            });
+
+            window.calcAppend = function(val) {
+                calcDisplay.value += val;
+            };
+
+            window.calcClear = function() {
+                calcDisplay.value = '';
+            };
+
+            window.calcBackspace = function() {
+                calcDisplay.value = calcDisplay.value.slice(0, -1);
+            };
+
+            window.calcCalculate = function() {
+                try {
+                    let expression = calcDisplay.value;
+                    
+                    // Replace trig functions for JS evaluation (converting Deg to Rad)
+                    // sin(30) -> Math.sin(30 * Math.PI / 180)
+                    expression = expression.replace(/sin\(([^)]+)\)/g, 'Math.sin($1 * Math.PI / 180)');
+                    expression = expression.replace(/cos\(([^)]+)\)/g, 'Math.cos($1 * Math.PI / 180)');
+                    expression = expression.replace(/tan\(([^)]+)\)/g, 'Math.tan($1 * Math.PI / 180)');
+                    
+                    const result = eval(expression);
+                    
+                    // Format result to avoid long decimals
+                    if (Number.isInteger(result)) {
+                        calcDisplay.value = result;
+                    } else {
+                        calcDisplay.value = parseFloat(result.toFixed(4));
+                    }
+                } catch (e) {
+                    calcDisplay.value = 'Erro';
+                    setTimeout(() => calcDisplay.value = '', 1500);
+                }
+            };
+
+            // NEW SURPRISE LOGIC
+            surpriseBtn.addEventListener('click', () => {
+                modalContent.classList.remove('image-modal');
+                modalHeader.classList.remove('hidden');
+                modalImageContainer.classList.add('hidden');
+                
+                modalTitle.textContent = "Para Duda Fófano";
+                // Formatting the poem with line breaks
+                modalDescription.innerHTML = `
+                    Nessa vida eu vim em paz, e essa paz foi vislumbrada pelo amor que nasceu em mim por virtude de ti.<br><br>
+                    Você veio como uma surpresa boa, boa de domingo, uma manhã de sol depois de uma noite de chuva.<br>
+                    Uma bela surpresa carregada de uma brisa leve da alvorada.<br><br>
+                    Como dizia João Gilberto: <em>"Encontrei em você a razão de viver e de amar em paz, e não sofrer mais."</em>
+                `;
+                
+                modalContent.className = 'relative'; 
+                modalHeader.className = '';
+                // Add the specific love theme class
+                modalContent.classList.add('theme-love');
+                modalHeader.classList.add('theme-love');
+                
+                openModal();
+            });
+
+            function loadProgress() {
+                const savedProgress = localStorage.getItem('opticsquiz_correctlyAnsweredIds');
+                correctlyAnsweredIds = savedProgress ? JSON.parse(savedProgress) : [];
+                updateProgressBar();
+                checkCompletion(); 
+            }
+
+            function saveProgress() { localStorage.setItem('opticsquiz_correctlyAnsweredIds', JSON.stringify(correctlyAnsweredIds)); }
+
+            function updateProgressBar() {
+                const totalQuestions = questionBank.length;
+                const answeredCount = correctlyAnsweredIds.length;
+                const percentage = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+                progressBarFill.style.width = `${percentage}%`;
+                progressBarFill.textContent = `${percentage}%`;
+                progressLabel.textContent = `Progresso: ${answeredCount} de ${totalQuestions} questões dominadas`;
+            }
+
+            function checkCompletion() {
+                const availableQuestions = questionBank.filter(q => !correctlyAnsweredIds.includes(q.id));
+                if (availableQuestions.length === 0) {
+                    startBtn.disabled = true; startBtn.textContent = "Parabéns, você dominou tudo!";
+                } else {
+                    startBtn.disabled = false; startBtn.textContent = "Começar Quiz";
+                }
+            }
+            
+            function startQuiz() {
+                const availableQuestions = questionBank.filter(q => !correctlyAnsweredIds.includes(q.id));
+                if (availableQuestions.length === 0) { checkCompletion(); return; }
+                activeQuiz = [...availableQuestions].sort(() => 0.5 - Math.random()).slice(0, 15);
+                currentQuestionIndex = 0; score = 0; missedTopics = [];
+                startArea.classList.add('hidden'); resultsContainer.classList.add('hidden'); quizContainer.classList.remove('hidden');
+                showQuestion();
+            }
+
+            function showQuestion() {
+                resetState();
+                if (currentQuestionIndex >= activeQuiz.length) { showResults(); return; }
+                const questionData = activeQuiz[currentQuestionIndex];
+                questionCounterDisplay.textContent = `${currentQuestionIndex + 1}/${activeQuiz.length}`;
+                questionCounterDisplay.classList.remove('facil-bg', 'media-bg', 'dificil-bg');
+                if (questionData.difficulty === 'Fácil') questionCounterDisplay.classList.add('facil-bg');
+                else if (questionData.difficulty === 'Média') questionCounterDisplay.classList.add('media-bg');
+                else if (questionData.difficulty === 'Difícil') questionCounterDisplay.classList.add('dificil-bg');
+
+                if (questionData.isGraphic && questionData.svgId) {
+                    const svgContainer = document.getElementById(questionData.svgId);
+                    if (svgContainer) {
+                        const svgElement = svgContainer.querySelector('svg').cloneNode(true);
+                        svgElement.classList.add('quiz-question-svg');
+                        svgElement.style.maxWidth = '400px';
+                        svgElement.style.margin = '0 auto 1.5rem auto';
+                        svgElement.style.backgroundColor = 'rgba(255,255,255,0.4)';
+                        svgElement.style.borderRadius = '1rem';
+                        svgElement.style.padding = '0.5rem';
+                        if(document.documentElement.getAttribute('data-theme') === 'dark') {
+                             svgElement.style.backgroundColor = 'rgba(55, 65, 81, 0.4)';
+                        }
+                        questionEl.parentNode.insertBefore(svgElement, questionEl);
+                    }
+                }
+
+                questionEl.textContent = questionData.question;
+                questionData.options.forEach((option, index) => {
+                    const li = document.createElement('li');
+                    li.textContent = option;
+                    li.classList.add('quiz-option');
+                    li.dataset.index = index;
+                    li.addEventListener('click', selectAnswer);
+                    optionsEl.appendChild(li);
+                });
+            }
+
+            function resetState() {
+                const existingSvg = quizContainer.querySelector('.quiz-question-svg');
+                if (existingSvg) existingSvg.remove();
+                while(optionsEl.firstChild) optionsEl.removeChild(optionsEl.firstChild);
+                document.body.classList.remove('correct-bg', 'incorrect-bg');
+            }
+            
+            function showResolution() {
+                if(activeQuiz.length === 0) return;
+                const currentQuestion = activeQuiz[currentQuestionIndex];
+                const theme = currentQuestion.topic.includes('Espelho') || currentQuestion.topic.includes('Reflexão') ? 'reflexao' : 
+                              currentQuestion.topic.includes('Fibra') || currentQuestion.topic.includes('Aplicações') ? 'aplicacoes' : 'refracao';
+
+                modalContent.classList.remove('image-modal');
+                modalHeader.classList.remove('hidden');
+                modalImageContainer.classList.add('hidden');
+                
+                modalTitle.textContent = "Resolução";
+                modalDescription.textContent = currentQuestion.resolution;
+                
+                modalContent.className = 'relative'; 
+                modalHeader.className = '';
+                modalContent.classList.add(`theme-${theme}`);
+                modalHeader.classList.add(`theme-${theme}`);
+                
+                modalOverlay.classList.add('visible');
+            }
+
+            function selectAnswer(e) {
+                const selectedOption = e ? e.target : null;
+                Array.from(optionsEl.children).forEach(option => option.removeEventListener('click', selectAnswer));
+                const currentQuestion = activeQuiz[currentQuestionIndex];
+                const correctIndex = currentQuestion.correctAnswer;
+                let isCorrect = false;
+
+                if(selectedOption && parseInt(selectedOption.dataset.index) === correctIndex) { isCorrect = true; }
+                
+                Array.from(optionsEl.children).forEach((optionNode, index) => {
+                    optionNode.classList.add('disabled');
+                    if (index === correctIndex) optionNode.classList.add('correct-answer');
+                });
+
+                if (isCorrect) {
+                    score++;
+                    if(selectedOption) selectedOption.classList.add('correct-answer');
+                    document.body.classList.add('correct-bg');
+                    if (!correctlyAnsweredIds.includes(currentQuestion.id)) {
+                        correctlyAnsweredIds.push(currentQuestion.id);
+                        saveProgress(); updateProgressBar();
+                    }
+                } else {
+                    if (selectedOption) selectedOption.classList.add('incorrect-answer');
+                    missedTopics.push(currentQuestion.topic);
+                    document.body.classList.add('incorrect-bg');
+                }
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if(currentQuestionIndex < activeQuiz.length) showQuestion(); else showResults();
+                }, 2500); 
+            }
+            
+            function showResults() {
+                resetState();
+                quizContainer.classList.add('hidden');
+                resultsContainer.classList.remove('hidden');
+                const percentage = activeQuiz.length > 0 ? Math.round((score / activeQuiz.length) * 100) : 0;
+                document.getElementById('quiz-percentage').textContent = `${percentage}%`;
+                document.getElementById('stat-correct-count').textContent = `✔️ ${score} Acertos`;
+                document.getElementById('stat-incorrect-count').textContent = `❌ ${activeQuiz.length - score} Erros`;
+                
+                const missedListEl = document.getElementById('missed-topics-list');
+                missedListEl.innerHTML = '';
+                
+                if (missedTopics.some(t => t)) {
+                     const uniqueMissedTopics = [...new Set(missedTopics.filter(t => t))];
+                     uniqueMissedTopics.forEach(topicName => {
+                         const targetCard = Array.from(document.querySelectorAll('.topic-card .summary'))
+                             .find(s => s.textContent.trim() === topicName)?.parentElement;
+                         if (targetCard) {
+                             const bubble = document.createElement('li');
+                             bubble.textContent = topicName;
+                             bubble.classList.add('missed-topic-bubble');
+                             bubble.addEventListener('click', (e) => {
+                                 e.currentTarget.classList.add('visited-topic');
+                                 targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                 if (!targetCard.classList.contains('is-open')) {
+                                     const summary = targetCard.querySelector('.summary');
+                                     summary.click();
+                                 }
+                             });
+                             missedListEl.appendChild(bubble);
+                         }
+                     });
+                } else {
+                     const congrats = document.createElement('li');
+                     congrats.textContent = (activeQuiz.length > 0 && score === activeQuiz.length) ? "Parabéns, você acertou tudo!" : "Bom trabalho!";
+                     missedListEl.appendChild(congrats);
+                }
+                 checkCompletion();
+            }
+            
+            function resetProgress() {
+                if (confirm("Zerar progresso?")) {
+                    localStorage.removeItem('opticsquiz_correctlyAnsweredIds');
+                    correctlyAnsweredIds = [];
+                    updateProgressBar(); checkCompletion();
+                    
+                    modalContent.classList.remove('image-modal');
+                    modalHeader.classList.remove('hidden');
+                    modalImageContainer.classList.add('hidden');
+                    modalTitle.textContent = "Progresso Zerado";
+                    modalDescription.textContent = "Seu progresso foi zerado com sucesso!";
+                    modalContent.className = 'relative'; modalHeader.className = '';
+                    modalContent.classList.add(`theme-reflexao`);
+                    modalHeader.classList.add(`theme-reflexao`);
+                    openModal();
+                }
+            }
+
+            startBtn.addEventListener('click', startQuiz);
+            restartBtn.addEventListener('click', () => {
+                resultsContainer.classList.add('hidden');
+                startArea.classList.remove('hidden');
+                checkCompletion();
+            });
+            resetBtn.addEventListener('click', resetProgress);
+            helpBtn.addEventListener('click', showResolution);
+
+            loadProgress();
+        });
+    </script>
+</body>
+</html>
